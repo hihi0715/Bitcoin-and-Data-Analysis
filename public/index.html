@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DAT.co mNAV Dashboard</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <main class="container">
+      <h1>DAT.co 指標監控：mNAV</h1>
+      <p class="sub">
+        mNAV = 公司市值 / (公司 BTC 持有量 × BTC 價格)
+      </p>
+      <p class="status" id="systemStatus">系統狀態檢查中...</p>
+
+      <section class="controls">
+        <label for="symbolSelect">選擇公司</label>
+        <select id="symbolSelect"></select>
+        <button id="loadBtn">載入資料</button>
+      </section>
+
+      <section class="cards" id="companyCards"></section>
+      <section class="cards" id="summaryCards"></section>
+
+      <section class="chart-wrap">
+        <canvas id="mnavChart"></canvas>
+      </section>
+
+      <section class="ai-box">
+        <button id="insightBtn">產生 AI 洞察（選填加分）</button>
+        <pre id="insightOutput">尚未產生分析</pre>
+      </section>
+    </main>
+
+    <script src="/main.js"></script>
+  </body>
+</html>
