@@ -90,6 +90,23 @@ button:disabled {
   margin-bottom: 20px;
 }
 
+.api-key-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.api-key-row input {
+  flex: 1;
+  min-width: 280px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
 #insightOutput {
   white-space: pre-wrap;
   line-height: 1.5;

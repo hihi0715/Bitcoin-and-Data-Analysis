@@ -190,9 +190,10 @@ app.get("/api/mnav", async (req, res) => {
 
 app.post("/api/insight", async (req, res) => {
   try {
-    const apiKey = process.env.OPENAI_API_KEY;
+    const bodyApiKey = String(req.body?.apiKey || "").trim();
+    const apiKey = bodyApiKey || process.env.OPENAI_API_KEY;
     if (!apiKey) {
-      return res.status(400).json({ error: "OPENAI_API_KEY is not configured" });
+      return res.status(400).json({ error: "OPENAI_API_KEY is not configured and no API key provided from UI" });
     }
 
     const { symbol, summary } = req.body || {};

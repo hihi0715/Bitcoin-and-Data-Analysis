@@ -5,9 +5,14 @@ const companyCards = document.getElementById("companyCards");
 const summaryCards = document.getElementById("summaryCards");
 const insightBtn = document.getElementById("insightBtn");
 const insightOutput = document.getElementById("insightOutput");
+const apiKeyInput = document.getElementById("apiKeyInput");
+const saveKeyBtn = document.getElementById("saveKeyBtn");
+const clearKeyBtn = document.getElementById("clearKeyBtn");
+const apiKeyStatus = document.getElementById("apiKeyStatus");
 
 let chart;
 let currentPayload = null;
+const API_KEY_STORAGE_KEY = "openai_api_key_local";
 
 function formatNumber(x, digits = 2) {
   return Number(x).toLocaleString(undefined, { maximumFractionDigits: digits });
@@ -116,10 +121,12 @@ async function generateInsight() {
   insightOutput.textContent = "AI 分析產生中...";
   insightBtn.disabled = true;
   try {
+    const userApiKey = localStorage.getItem(API_KEY_STORAGE_KEY) || "";
     const res = await fetch("/api/insight", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        apiKey: userApiKey,
         symbol: currentPayload.symbol,
         summary: currentPayload.summary
       })
@@ -134,6 +141,33 @@ async function generateInsight() {
   } finally {
     insightBtn.disabled = false;
   }
+}
+
+function refreshApiKeyStatus() {
+  const key = localStorage.getItem(API_KEY_STORAGE_KEY) || "";
+  if (key) {
+    const masked = `${key.slice(0, 6)}...${key.slice(-4)}`;
+    apiKeyStatus.textContent = `已儲存 API Key (${masked})`;
+    return;
+  }
+  apiKeyStatus.textContent = "未輸入 API Key（可使用後端 .env）";
+}
+
+function saveApiKey() {
+  const key = apiKeyInput.value.trim();
+  if (!key) {
+    apiKeyStatus.textContent = "請先輸入 API Key";
+    return;
+  }
+  localStorage.setItem(API_KEY_STORAGE_KEY, key);
+  apiKeyInput.value = "";
+  refreshApiKeyStatus();
+}
+
+function clearApiKey() {
+  localStorage.removeItem(API_KEY_STORAGE_KEY);
+  apiKeyInput.value = "";
+  refreshApiKeyStatus();
 }
 
 async function checkSystemHealth() {
@@ -161,6 +195,8 @@ insightBtn.addEventListener("click", () => {
     insightOutput.textContent = e.message;
   });
 });
+saveKeyBtn.addEventListener("click", saveApiKey);
+clearKeyBtn.addEventListener("click", clearApiKey);
 
 checkSystemHealth()
   .then(loadCompanies)
@@ -168,3 +204,5 @@ checkSystemHealth()
   .catch((e) => {
     systemStatus.textContent = `初始化失敗: ${e.message}`;
   });
+
+refreshApiKeyStatus();
