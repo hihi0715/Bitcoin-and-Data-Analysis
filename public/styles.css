@@ -37,6 +37,44 @@ h1 {
   margin: 20px 0;
 }
 
+.controls-stack {
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.symbol-picker {
+  flex: 1;
+  min-width: 280px;
+}
+
+.picker-label {
+  display: block;
+  font-size: 14px;
+  color: #94a3b8;
+  margin-bottom: 8px;
+}
+
+.symbol-checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+}
+
+.symbol-checkboxes label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #e2e8f0;
+}
+
+.symbol-checkboxes input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: #2563eb;
+}
+
 select,
 button {
   padding: 8px 12px;
@@ -64,6 +102,24 @@ button:disabled {
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 12px;
   margin-bottom: 20px;
+}
+
+.summary-group,
+.company-group {
+  margin-bottom: 16px;
+}
+
+.summary-group-title,
+.company-group-title {
+  font-size: 14px;
+  font-weight: bold;
+  color: #93c5fd;
+  margin-bottom: 8px;
+}
+
+.summary-inner,
+.company-inner {
+  margin-bottom: 0;
 }
 
 .card {

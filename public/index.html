@@ -15,10 +15,12 @@
       </p>
       <p class="status" id="systemStatus">系統狀態檢查中...</p>
 
-      <section class="controls">
-        <label for="symbolSelect">選擇公司</label>
-        <select id="symbolSelect"></select>
-        <button id="loadBtn">載入資料</button>
+      <section class="controls controls-stack">
+        <div class="symbol-picker">
+          <span class="picker-label">複選公司（同一圖表比較 mNAV）</span>
+          <div id="symbolCheckboxes" class="symbol-checkboxes"></div>
+        </div>
+        <button id="loadBtn" type="button">載入資料</button>
       </section>
 
       <section class="cards" id="companyCards"></section>
@@ -35,7 +37,7 @@
           <button id="clearKeyBtn" type="button">清除</button>
         </div>
         <p class="status" id="apiKeyStatus">未輸入 API Key（可使用後端 .env）</p>
-        <button id="insightBtn">產生 AI 洞察（選填加分）</button>
+        <button id="insightBtn">產生 AI 洞察</button>
         <pre id="insightOutput">尚未產生分析</pre>
       </section>
     </main>
