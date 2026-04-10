@@ -146,6 +146,16 @@ button:disabled {
   margin-bottom: 20px;
 }
 
+.chart-wrap {
+  position: relative;
+  min-height: 420px;
+  height: min(72vh, 640px);
+}
+
+.chart-wrap canvas {
+  max-height: 100%;
+}
+
 .api-key-row {
   display: flex;
   gap: 8px;

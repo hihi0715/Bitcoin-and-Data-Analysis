@@ -188,6 +188,56 @@ app.get("/api/mnav", async (req, res) => {
   }
 });
 
+app.get("/api/mnav-batch", async (req, res) => {
+  try {
+    const raw = String(req.query.symbols || "").trim();
+    const symbols = [
+      ...new Set(
+        raw
+          .split(/[,\s]+/)
+          .map((s) => s.trim().toUpperCase())
+          .filter(Boolean)
+      )
+    ];
+
+    if (symbols.length === 0) {
+      return res.status(400).json({ error: "Provide symbols query, e.g. ?symbols=MSTR,MARA" });
+    }
+
+    const invalid = symbols.filter((s) => !DAT_COMPANIES[s]);
+    if (invalid.length) {
+      return res.status(400).json({ error: "Invalid symbol(s)", invalid });
+    }
+
+    const btcPriceMap = await fetchBitcoinDailyPrice();
+    const settled = await Promise.allSettled(symbols.map((sym) => fetchYahooDailyClose(sym)));
+
+    const results = symbols.map((sym, i) => {
+      const out = settled[i];
+      if (out.status === "rejected") {
+        return {
+          symbol: sym,
+          error: String(out.reason?.message || out.reason)
+        };
+      }
+      const stockCloseMap = out.value;
+      const series = buildMnavSeries(sym, stockCloseMap, btcPriceMap);
+      const summary = summarizeSeries(series);
+      return {
+        symbol: sym,
+        company: DAT_COMPANIES[sym],
+        summary,
+        series
+      };
+    });
+
+    res.json({ results });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "Failed to fetch batch mNAV data", detail: String(error.message || error) });
+  }
+});
+
 app.post("/api/insight", async (req, res) => {
   try {
     const bodyApiKey = String(req.body?.apiKey || "").trim();

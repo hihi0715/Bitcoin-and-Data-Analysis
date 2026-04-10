@@ -15,15 +15,10 @@ let currentPayload = null;
 let lastMultiPayloads = [];
 const API_KEY_STORAGE_KEY = "openai_api_key_local";
 
-const LINE_COLORS = [
-  "#60a5fa",
-  "#34d399",
-  "#fbbf24",
-  "#f472b6",
-  "#a78bfa",
-  "#fb923c",
-  "#2dd4bf"
-];
+function lineColorForIndex(i) {
+  const hue = (i * 47) % 360;
+  return `hsl(${hue} 72% 62%)`;
+}
 
 function formatNumber(x, digits = 2) {
   return Number(x).toLocaleString(undefined, { maximumFractionDigits: digits });
@@ -99,7 +94,7 @@ function buildUnifiedLabelsAndDatasets(payloads) {
     return {
       label: `${p.symbol} mNAV`,
       data,
-      borderColor: LINE_COLORS[i % LINE_COLORS.length],
+      borderColor: lineColorForIndex(i),
       backgroundColor: "transparent",
       borderWidth: 2,
       pointRadius: 0,
@@ -120,13 +115,23 @@ function renderChartMulti(payloads) {
     data: { labels, datasets },
     options: {
       responsive: true,
-      maintainAspectRatio: true,
+      maintainAspectRatio: false,
       interaction: { mode: "index", intersect: false },
       plugins: {
         legend: {
           display: true,
-          labels: { color: "#e2e8f0" }
+          position: datasets.length > 4 ? "right" : "bottom",
+          align: "start",
+          labels: {
+            color: "#e2e8f0",
+            boxWidth: 10,
+            padding: 6,
+            font: { size: 11 }
+          }
         }
+      },
+      layout: {
+        padding: { right: datasets.length > 4 ? 8 : 0 }
       },
       scales: {
         x: {
@@ -174,22 +179,36 @@ async function loadData() {
   insightOutput.textContent = "尚未產生分析";
   loadBtn.disabled = true;
   try {
-    const results = await Promise.all(
-      symbols.map(async (symbol) => {
-        const res = await fetch(`/api/mnav?symbol=${encodeURIComponent(symbol)}`);
-        const payload = await res.json();
-        if (!res.ok) {
-          throw new Error(`${symbol}: ${payload.error || "資料載入失敗"}`);
-        }
-        return payload;
-      })
-    );
+    const q = encodeURIComponent(symbols.join(","));
+    const res = await fetch(`/api/mnav-batch?symbols=${q}`);
+    const body = await res.json();
+    if (!res.ok) {
+      throw new Error(body.error || "資料載入失敗");
+    }
+
+    const results = (body.results || []).filter((r) => !r.error && r.series);
+    const failed = (body.results || []).filter((r) => r.error);
+
+    if (failed.length) {
+      const msg = failed.map((r) => `${r.symbol}: ${r.error}`).join("\n");
+      console.warn("部分公司資料失敗", msg);
+    }
+
+    if (results.length === 0) {
+      throw new Error(failed.length ? failed.map((r) => `${r.symbol}: ${r.error}`).join("；") : "沒有可顯示的資料");
+    }
 
     lastMultiPayloads = results;
     currentPayload = results[0];
     renderCompanyInfoMulti(results);
     renderSummaryMulti(results);
     renderChartMulti(results);
+
+    if (failed.length) {
+      systemStatus.textContent = `已載入 ${results.length} 間；失敗：${failed.map((r) => r.symbol).join(", ")}`;
+    } else {
+      checkSystemHealth();
+    }
   } finally {
     loadBtn.disabled = false;
   }
